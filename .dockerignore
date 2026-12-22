@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/dev-dist
+**/*.tsbuildinfo
+.git
+.github
+.env
+data
+import
+Dockerfile
+docker-compose.yml

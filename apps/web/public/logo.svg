@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Vinono">
+  <rect width="512" height="512" rx="112" fill="#6b1f2e"/>
+  <path fill="#f4ead5" d="M226 64h60v20h-4v96c0 30 54 40 54 100v168q0 18-18 18H194q-18 0-18-18V280c0-60 54-70 54-100V84h-4z"/>
+  <rect x="226" y="64" width="60" height="44" rx="6" fill="#c9a24a"/>
+  <rect x="196" y="318" width="120" height="96" rx="10" fill="#6b1f2e"/>
+  <path d="M228 342l28 50 28-50" fill="none" stroke="#c9a24a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,40 @@
+{
+  "name": "vinono",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @vinono/api && concurrently -k -n api,web -c blue,magenta \"npm run dev -w @vinono/api\" \"node scripts/wait-for-api.js && npm run dev -w @vinono/web\"",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run build -w @vinono/shared && npm run typecheck --workspaces --if-present",
+    "start": "npm run start -w @vinono/api",
+    "lint": "npm run build -w @vinono/shared && eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "allowScripts": {
+    "better-sqlite3": false,
+    "esbuild": true,
+    "fsevents": false
+  }
+}

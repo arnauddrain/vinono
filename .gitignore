@@ -1,0 +1,20 @@
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+
+# Editor: only the shared project settings are committed
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Local data (SQLite database, label photos)
+data/
+
+# Secrets
+.env
+
+# Vin sur Vin exports: personal data, never committed
+import/raw/
+
+.DS_Store

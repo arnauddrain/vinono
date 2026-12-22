@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-wine-50: #faf6ef;
+  --color-wine-100: #f4ead5;
+  --color-wine-700: #8a2a3c;
+  --color-wine-800: #6b1f2e;
+  --color-wine-900: #4a1520;
+  --color-gold: #c9a24a;
+}
+
+html {
+  /* Larger base size: the main user reads on a phone or tablet in the cellar. */
+  font-size: 112.5%;
+}
+
+body {
+  @apply bg-wine-50 text-stone-900 antialiased;
+}
+
+/* Tailwind v4 no longer sets cursor: pointer on buttons. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}

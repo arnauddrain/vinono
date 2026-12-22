@@ -1,0 +1,32 @@
+import type { ServerResponse } from 'node:http';
+import { join, sep } from 'node:path';
+import { Module } from '@nestjs/common';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { DatabaseModule } from './database/database.module.js';
+import { HealthController } from './health/health.controller.js';
+
+const WEB_DIST = join(import.meta.dirname, '../../web/dist');
+
+@Module({
+  imports: [
+    DatabaseModule,
+    ServeStaticModule.forRoot({
+      rootPath: WEB_DIST,
+      exclude: ['/api/{*path}'],
+      serveStaticOptions: {
+        setHeaders: (res: ServerResponse, path: string) => {
+          // Hashed build assets never change; everything else (index.html, sw.js,
+          // manifest) must be revalidated so PWA updates are picked up.
+          res.setHeader(
+            'Cache-Control',
+            path.includes(`${sep}assets${sep}`)
+              ? 'public, max-age=31536000, immutable'
+              : 'no-cache',
+          );
+        },
+      },
+    }),
+  ],
+  controllers: [HealthController],
+})
+export class AppModule {}

@@ -1,0 +1,15 @@
+services:
+  vinono:
+    build: .
+    image: vinono
+    restart: unless-stopped
+    # BASIC_AUTH_USER and BASIC_AUTH_PASSWORD (see .env.example). Required: the app
+    # refuses to start without them.
+    env_file: .env
+    ports:
+      - '3000:3000'
+    volumes:
+      - vinono-data:/data
+
+volumes:
+  vinono-data:
