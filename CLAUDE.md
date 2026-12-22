@@ -1,8 +1,8 @@
 # Vinono
 
 Self-hosted wine cellar manager replacing **Vin sur Vin** (Innomatix / KLETEL, built on 4D,
-unmaintained since ~2010) for a single user: my dad. It is a Christmas 2026 gift, so the
-priority is **simple, reliable and deployed**, not feature-complete.
+unmaintained since ~2010) for a single, non-technical user. The deadline is Christmas 2026,
+so the priority is **simple, reliable and deployed**, not feature-complete.
 
 ## Architecture
 
@@ -15,9 +15,10 @@ priority is **simple, reliable and deployed**, not feature-complete.
 - **Database: SQLite** on a Docker volume (`/data/vinono.db`).
   ORM: Drizzle + better-sqlite3, versioned SQL migrations applied on startup.
   Label photos (later) also live in `/data`.
-- **Hosting**: personal server at my parents' home, exposed to the internet with a public
-  domain name and HTTPS (reverse proxy). The cellar has Wi-Fi coverage, so no full offline
-  mode is needed, but the PWA must still launch and show the last known list if the network drops.
+- **Hosting**: self-hosted x86_64 server running Docker, exposed to the internet behind
+  **Traefik** (HTTPS, Let's Encrypt). The cellar has Wi-Fi
+  coverage, so no full offline mode is needed, but the PWA must still launch and show the
+  last known list if the network drops.
 
 ## Conventions
 
@@ -29,8 +30,7 @@ priority is **simple, reliable and deployed**, not feature-complete.
 - Tailwind v4 no longer gives buttons `cursor: pointer`. A global rule in
   `apps/web/src/index.css` restores it for `button` and `[role="button"]`. Any other
   clickable element (e.g. a `div` or `li` with `onClick`) needs the `cursor-pointer` class.
-- The end user is in his sixties and not tech-savvy: big buttons, readable text, few
-  screens, no jargon.
+- The end user is not tech-savvy: big buttons, readable text, few screens, no jargon.
 - Keep the project small: no "just in case" abstractions.
 
 ## Technical notes
@@ -61,6 +61,13 @@ priority is **simple, reliable and deployed**, not feature-complete.
   Never generate an empty custom migration: better-sqlite3 rejects an SQL file with no statement.
 - The `logs` table journals important user actions (create, update, delete), with a
   timestamp. Write an entry there for every such action.
+- Deployment: on each push to `main` that passes CI, GitHub Actions publishes the image to
+  GHCR (public, `latest` + `sha-<commit>`) and deploys over SSH as the dedicated
+  `vinono-deploy` user (`docker compose pull && up -d`). Server address, user, path and
+  keys are GitHub secrets, and the domain is `VINONO_DOMAIN` in the server's `.env`
+  (`DEPLOY_DOMAIN` secret for CI): never commit any of them (the repository is public). Traefik routing
+  is done with labels in `docker-compose.yml` (`websecure` entrypoint, `myresolver`
+  certificate resolver, HTTP redirected through `redirect-to-https@docker`).
 - PWA (vite-plugin-pwa): never serve `/api` from the navigation fallback
   (`navigateFallbackDenylist: [/^\/api/]`); use NetworkFirst for API GET requests.
 
@@ -88,8 +95,9 @@ which stays public for health checks.
    docker-compose, HTTP Basic auth (see above), `GET /api/health` endpoint that checks the
    database, a home page that displays it, README, GitHub Actions CI (typecheck + build +
    Docker build).
-2. **Get the Vin sur Vin exports** (CSV, one file per table) into `import/raw/`,
-   which is **not committed** (personal data, add it to `.gitignore`).
+2. **Get the Vin sur Vin exports** (done): one `.txt` file per table (`cave`, `producteur`,
+   `degustations`, `cepages`, `millesimes`, `associations`, `vocabulaire`), to be placed in
+   `import/raw/`, which is **not committed** (personal data, already in `.gitignore`).
 3. **Data model and CRUD** derived from the CSVs: wines, bottles/stock, locations,
    producers, movements (in/out), tastings. Basic REST routes + simple screens (list with
    search/filters, wine detail, add/remove bottles).
@@ -97,8 +105,10 @@ which stays public for health checks.
    pipeline, automated **backups** of `/data` (consistent SQLite copy with `.backup`,
    rotation, off-server copy).
 5. **Data import**: idempotent script that reads `import/raw/*.csv` and fills the database.
-   Beware: 4D exports on Windows are often **Windows-1252** encoded, sometimes
-   **tab-separated**, with French-formatted dates: detect the encoding, don't assume UTF-8.
+   Observed format: **UTF-8 with BOM**, **tab-separated** with a header row, CRLF line
+   endings, lone CR line breaks inside some text fields (remarks). French dates with
+   2-digit years (`04/01/15`), decimal commas (`7,5`), booleans `Vrai`/`Faux`, some
+   columns duplicated in francs and euros.
    Output a report (rows imported, rows skipped and why).
 6. **UX**: rework the ergonomics after feedback from the real user.
 

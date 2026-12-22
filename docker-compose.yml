@@ -1,15 +1,25 @@
+# Production stack, copied to the server by the deploy job (.github/workflows/ci.yml).
+# The server only needs this file and a .env next to it (see .env.example).
+# VINONO_DOMAIN comes from that .env, so the domain never appears in the repository.
 services:
   vinono:
-    build: .
-    image: vinono
+    image: ghcr.io/arnauddrain/vinono:${VINONO_TAG:-latest}
     restart: unless-stopped
-    # BASIC_AUTH_USER and BASIC_AUTH_PASSWORD (see .env.example). Required: the app
-    # refuses to start without them.
+    # BASIC_AUTH_USER and BASIC_AUTH_PASSWORD. Required: the app refuses to start without them.
     env_file: .env
-    ports:
-      - '3000:3000'
     volumes:
       - vinono-data:/data
+    labels:
+      - traefik.enable=true
+      # HTTPS, with a Let's Encrypt certificate (resolver defined in traefik.toml)
+      - traefik.http.routers.vinono.rule=Host(`${VINONO_DOMAIN:?Set VINONO_DOMAIN in .env}`)
+      - traefik.http.routers.vinono.entrypoints=websecure
+      - traefik.http.routers.vinono.tls.certresolver=myresolver
+      # HTTP: redirect to HTTPS (middleware defined on the Traefik container)
+      - traefik.http.routers.vinono-http.rule=Host(`${VINONO_DOMAIN:?Set VINONO_DOMAIN in .env}`)
+      - traefik.http.routers.vinono-http.entrypoints=web
+      - traefik.http.routers.vinono-http.middlewares=redirect-to-https@docker
+      - traefik.http.services.vinono.loadbalancer.server.port=3000
 
 volumes:
   vinono-data:
