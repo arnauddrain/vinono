@@ -5,7 +5,8 @@ services:
   vinono:
     image: ghcr.io/arnauddrain/vinono:${VINONO_TAG:-latest}
     restart: unless-stopped
-    # BASIC_AUTH_USER and BASIC_AUTH_PASSWORD. Required: the app refuses to start without them.
+    # AUTH_USER and AUTH_PASSWORD (login credentials). Required: the app refuses
+    # to start without them.
     env_file: .env
     volumes:
       - vinono-data:/data

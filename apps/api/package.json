@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc -b",
     "dev": "tsc -b && concurrently -k --raw \"tsc -b --watch --preserveWatchOutput\" \"node --watch --watch-preserve-output --env-file-if-exists=../../.env dist/main.js\"",
-    "start": "node dist/main.js",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate"
   },

@@ -73,26 +73,34 @@ so the priority is **simple, reliable and deployed**, not feature-complete.
 
 ### Authentication
 
-The app will be exposed to the internet, so it is protected from step 1 by **HTTP Basic
-authentication** on the whole site (API and static files), except `GET /api/health`,
-which stays public for health checks.
+The app is exposed to the internet. Every API route requires a **session cookie**, except
+`GET /api/health` (health checks) and `POST /api/auth/login|logout`.
 
-- Credentials come from the `BASIC_AUTH_USER` and `BASIC_AUTH_PASSWORD` environment
-  variables, provided by `docker-compose.yml` through an **untracked** `.env` file
-  (ship a `.env.example`). Never in the Dockerfile or baked into the image.
-- In production, the app refuses to start if either variable is missing.
-- Compare credentials in constant time (`crypto.timingSafeEqual`).
-- Only safe over **HTTPS** (handled by the reverse proxy in production).
-- PWA: add `crossorigin="use-credentials"` to `<link rel="manifest">`, otherwise the
-  browser fetches the manifest without credentials and installation fails.
-- Later, if Basic auth gets in the way (re-prompts in the installed app), replace it with
-  a real login screen and an httpOnly session cookie.
+- Login screen in the app → `POST /api/auth/login` sets `vinono_session`: httpOnly,
+  Secure in production, SameSite=Lax, valid one year. Stateless token
+  (`<expiry>.<HMAC>`), signed with a key derived from the credentials: changing the
+  password logs everyone out, and no extra secret is needed.
+- Static files (app shell, `sw.js`, manifest, icons) are **public**: they hold no data, and
+  the installed PWA must be able to update itself and show the login screen. This is why
+  HTTP Basic auth was dropped: in the installed iOS app it blocked service worker updates.
+- Any 401 from the API makes the web app show the login screen (`UNAUTHORIZED_EVENT`).
+  API 401s are JSON, without `WWW-Authenticate`, so no browser credentials prompt.
+- Credentials come from the `AUTH_USER` and `AUTH_PASSWORD` environment
+  variables, provided by `docker-compose.yml`
+  through an **untracked** `.env` file (ship a `.env.example`). Never in the Dockerfile or
+  baked into the image.
+- The app refuses to start if either variable is missing, **in development too**
+  (authentication is always on). In development they come from the root `.env`, loaded by
+  the API's `dev` and `start` scripts.
+- Compare credentials in constant time; a failed login waits 1 second.
+- Only safe over **HTTPS** (Traefik in production).
+- iOS: the installed app has its own cookies, separate from Safari: log in once inside it.
 
 ## Roadmap
 
 1. **Foundation**: monorepo, NestJS, React/Vite, Tailwind, PWA (manifest, icons, service
    worker, update prompt), a "Vinono" logo with a wine bottle, Dockerfile +
-   docker-compose, HTTP Basic auth (see above), `GET /api/health` endpoint that checks the
+   docker-compose, authentication (see above), `GET /api/health` endpoint that checks the
    database, a home page that displays it, README, GitHub Actions CI (typecheck + build +
    Docker build).
 2. **Get the Vin sur Vin exports** (done): one `.txt` file per table (`cave`, `producteur`,

@@ -4,30 +4,32 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_PATH: z.string().min(1).default('./data/vinono.db'),
-  BASIC_AUTH_USER: z.string().optional(),
-  BASIC_AUTH_PASSWORD: z.string().optional(),
+  AUTH_USER: z.string().optional(),
+  AUTH_PASSWORD: z.string().optional(),
 });
+
+export interface Credentials {
+  user: string;
+  password: string;
+}
 
 export interface Config {
   production: boolean;
   port: number;
   databasePath: string;
-  /** null when authentication is disabled (development only). */
-  basicAuth: { user: string; password: string } | null;
+  /** Login credentials, required in every environment. */
+  credentials: Credentials;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const parsed = envSchema.parse(env);
   const production = parsed.NODE_ENV === 'production';
-  const user = parsed.BASIC_AUTH_USER?.trim();
-  const password = parsed.BASIC_AUTH_PASSWORD;
+  const user = parsed.AUTH_USER?.trim();
+  const password = parsed.AUTH_PASSWORD;
 
-  let basicAuth: Config['basicAuth'] = null;
-  if (user && password) {
-    basicAuth = { user, password };
-  } else if (production) {
+  if (!user || !password) {
     throw new Error(
-      'BASIC_AUTH_USER and BASIC_AUTH_PASSWORD must be set in production (see .env.example).',
+      'AUTH_USER and AUTH_PASSWORD must be set (in development: in the .env file, see .env.example).',
     );
   }
 
@@ -35,6 +37,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     production,
     port: parsed.PORT,
     databasePath: parsed.DATABASE_PATH,
-    basicAuth,
+    credentials: { user, password },
   };
 }

@@ -2,6 +2,7 @@ import type { ServerResponse } from 'node:http';
 import { join, sep } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { AuthController } from './auth/auth.controller.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
 import { TastingsController } from './tastings/tastings.controller.js';
@@ -31,7 +32,7 @@ const WEB_DIST = join(import.meta.dirname, '../../web/dist');
       },
     }),
   ],
-  controllers: [HealthController, WinesController, TastingsController],
+  controllers: [AuthController, HealthController, WinesController, TastingsController],
   providers: [WinesService, TastingsService],
 })
 export class AppModule {}

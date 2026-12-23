@@ -9,9 +9,6 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
-      // Adds crossorigin="use-credentials" to <link rel="manifest">: without it the
-      // manifest is fetched without Basic auth credentials and installation fails.
-      useCredentials: true,
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'logo.svg'],
       manifest: {
         name: 'Vinono',

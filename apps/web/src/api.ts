@@ -1,4 +1,11 @@
-import type { AddBottlesInput, Tasting, TastingInput, Wine, WineInput } from '@vinono/shared';
+import type {
+  AddBottlesInput,
+  LoginInput,
+  Tasting,
+  TastingInput,
+  Wine,
+  WineInput,
+} from '@vinono/shared';
 
 export class ApiError extends Error {
   constructor(
@@ -8,6 +15,9 @@ export class ApiError extends Error {
     super(message);
   }
 }
+
+/** Dispatched on any 401: the app then shows the login screen. */
+export const UNAUTHORIZED_EVENT = 'vinono:unauthorized';
 
 export async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
   let response: Response;
@@ -19,6 +29,10 @@ export async function request<T>(method: string, url: string, body?: unknown): P
     });
   } catch {
     throw new ApiError('Impossible de joindre le serveur. Vérifiez la connexion Wi-Fi.', 0);
+  }
+  if (response.status === 401 && url !== urls.login) {
+    window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    throw new ApiError('Connexion requise', 401);
   }
   if (!response.ok) {
     const data = (await response.json().catch(() => null)) as { message?: unknown } | null;
@@ -42,9 +56,13 @@ export const urls = {
   wine: (id: number) => `/api/wines/${id}`,
   suggestions: '/api/wines/suggestions',
   tastings: '/api/tastings',
+  login: '/api/auth/login',
+  logout: '/api/auth/logout',
 };
 
 export const api = {
+  login: (input: LoginInput) => request<void>('POST', urls.login, input),
+  logout: () => request<void>('POST', urls.logout),
   createWine: (input: WineInput) => request<Wine>('POST', urls.wines, input),
   updateWine: (id: number, input: WineInput) => request<Wine>('PUT', urls.wine(id), input),
   deleteWine: (id: number) => request<void>('DELETE', urls.wine(id)),

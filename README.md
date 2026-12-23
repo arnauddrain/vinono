@@ -18,9 +18,9 @@ npm install
 npm run dev        # API on :3000, web on http://localhost:5173 (proxies /api)
 ```
 
-Without `BASIC_AUTH_USER` / `BASIC_AUTH_PASSWORD`, authentication is disabled in
-development (a warning is logged). To test it locally, copy `.env.example` to `.env` and
-fill it in: the dev API loads it automatically.
+Authentication is always on, in development too: copy `.env.example` to `.env` and set
+`AUTH_USER` / `AUTH_PASSWORD` (the login credentials). The API's `dev` and
+`start` scripts load it; without them the API refuses to start.
 
 The development database is `apps/api/data/vinono.db` (not committed).
 
@@ -43,7 +43,8 @@ Every push to `main` that passes CI publishes the image to
 the workflow copies `docker-compose.yml` to the server and runs `docker compose pull && up -d`.
 Traefik routes the domain set in the server's `.env` (`VINONO_DOMAIN`) to the container (port 3000, never published on the host).
 
-- Basic auth is only safe over HTTPS, which Traefik provides.
+- The app has a login screen; the session cookie (one year) is only safe over HTTPS, which
+  Traefik provides. Changing the password logs every device out.
 - Data (SQLite database, later the label photos) lives in the `vinono-data` volume, mounted at
   `/data`. Migrations are applied on startup.
 - The app refuses to start without the credentials.
@@ -81,10 +82,10 @@ docker run --rm -p 3000:3000 --env-file .env vinono
 
 ## Configuration
 
-| Variable              | Default            | Notes                                 |
-| --------------------- | ------------------ | ------------------------------------- |
-| `BASIC_AUTH_USER`     |                    | Required in production                |
-| `BASIC_AUTH_PASSWORD` |                    | Required in production                |
-| `PORT`                | `3000`             |                                       |
-| `DATABASE_PATH`       | `./data/vinono.db` | `/data/vinono.db` in the Docker image |
-| `NODE_ENV`            | `development`      | `production` in the Docker image      |
+| Variable        | Default            | Notes                                 |
+| --------------- | ------------------ | ------------------------------------- |
+| `AUTH_USER`     |                    | Required in production                |
+| `AUTH_PASSWORD` |                    | Required in production                |
+| `PORT`          | `3000`             |                                       |
+| `DATABASE_PATH` | `./data/vinono.db` | `/data/vinono.db` in the Docker image |
+| `NODE_ENV`      | `development`      | `production` in the Docker image      |
