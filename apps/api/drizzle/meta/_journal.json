@@ -8,6 +8,20 @@
       "when": 1797980807439,
       "tag": "0000_logs",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797984033577,
+      "tag": "0001_cellar",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797985034527,
+      "tag": "0002_tastings_affects_stock",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+ALTER TABLE `tastings` ADD `affects_stock` integer DEFAULT true NOT NULL;

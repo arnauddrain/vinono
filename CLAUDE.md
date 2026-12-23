@@ -112,6 +112,35 @@ which stays public for health checks.
    Output a report (rows imported, rows skipped and why).
 6. **UX**: rework the ergonomics after feedback from the real user.
 
+## Data model decisions (from the exports)
+
+- **One wine record per purchase line** of `cave.txt` (as in Vin sur Vin): same wine and
+  vintage bought twice = two records. Quantities: bought, drunk, remaining (= bought − drunk).
+- Import **all** lines, including fully drunk wines (history). The list offers "En cave"
+  (default) and "Toutes".
+- Location: cellar (`Cave Principale`, `Fort-Mahon`), rack (`Casier`) and shelf (`Etagère`)
+  as free text, kept as-is (odd values like `&` or `à part` included).
+- Drinking window from `Apogée` (min) and `Apogée Max`: "À garder" before min, "À boire"
+  between min and max, "À boire vite" (past max).
+- Keep purchase price and current value (per bottle, euros) when present.
+- Dropped: tasting notes (Vue, Nez, Gout, Global, Note sur 20), Coup de coeur, A commander,
+  franc columns, Rang, Elevage (all empty). Sparse fields (Température, Alcool, Flacon,
+  Cépage) are appended to the remarks.
+- Producers: matched to wines by name, case-insensitive; create the missing ones.
+- `degustations.txt` is the **log of opened bottles** (date, guests, occasion, dishes,
+  bottle count), filled each time a bottle is opened. The export has **no link to the
+  wine**: import it as an unlinked journal; links may be restored by hand later.
+- Imported tastings have `affects_stock = false`: their bottles are already counted in the
+  wines' `bottles_drunk`, so linking them to a wine (from the tasting edit screen) or
+  deleting them never changes the stock. Tastings created in Vinono have `affects_stock = true`.
+- The initial import is a one-shot: a `.db` file built locally (migrations applied, then filled
+  from the exports) and uploaded once to the production volume, before the user starts.
+- Main screen: the cellar list, with **take out a bottle** (records a tasting: date,
+  guests, occasion, dishes, all optional) and **add bottles** as primary actions. The
+  other screen used daily is the tastings journal.
+- Reference data shipped with Vin sur Vin (food pairings, grape varieties, vintage chart,
+  glossary) is Innomatix's content: never commit it; not imported for Christmas.
+
 ## Vin sur Vin features (reference)
 
 Reconstructed from product pages and reviews; the exact list will be confirmed by the

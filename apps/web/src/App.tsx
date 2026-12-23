@@ -1,23 +1,29 @@
-import { HealthStatus } from './HealthStatus';
-import { UpdatePrompt } from './UpdatePrompt';
+import { Route, Switch } from 'wouter';
+import { Layout } from './Layout';
+import { CellarPage } from './pages/CellarPage';
+import { TakeOutPage } from './pages/TakeOutPage';
+import { TastingEditPage } from './pages/TastingEditPage';
+import { TastingsPage } from './pages/TastingsPage';
+import { WineFormPage } from './pages/WineFormPage';
+import { WinePage } from './pages/WinePage';
+import { PageTitle } from './ui';
 
 export function App() {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-8 px-5 py-8">
-      <header className="flex items-center gap-4">
-        <img src="/logo.svg" alt="" className="size-16" />
-        <div>
-          <h1 className="text-4xl font-bold text-wine-800">Vinono</h1>
-          <p className="text-lg text-stone-600">Ma cave à vin</p>
-        </div>
-      </header>
-
-      <main className="flex flex-col gap-6">
-        <HealthStatus />
-        <p className="text-lg text-stone-600">La liste de vos vins arrive bientôt.</p>
-      </main>
-
-      <UpdatePrompt />
-    </div>
+    <Layout>
+      <Switch>
+        <Route path="/" component={CellarPage} />
+        <Route path="/vins/nouveau" component={WineFormPage} />
+        <Route path="/vins/:id/modifier" component={WineFormPage} />
+        <Route path="/vins/:id/sortir" component={TakeOutPage} />
+        <Route path="/vins/:id" component={WinePage} />
+        <Route path="/sortir" component={TakeOutPage} />
+        <Route path="/degustations" component={TastingsPage} />
+        <Route path="/degustations/:id/modifier" component={TastingEditPage} />
+        <Route>
+          <PageTitle back="/">Page introuvable</PageTitle>
+        </Route>
+      </Switch>
+    </Layout>
   );
 }

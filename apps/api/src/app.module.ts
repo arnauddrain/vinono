@@ -4,6 +4,10 @@ import { Module } from '@nestjs/common';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
+import { TastingsController } from './tastings/tastings.controller.js';
+import { TastingsService } from './tastings/tastings.service.js';
+import { WinesController } from './wines/wines.controller.js';
+import { WinesService } from './wines/wines.service.js';
 
 const WEB_DIST = join(import.meta.dirname, '../../web/dist');
 
@@ -27,6 +31,7 @@ const WEB_DIST = join(import.meta.dirname, '../../web/dist');
       },
     }),
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, WinesController, TastingsController],
+  providers: [WinesService, TastingsService],
 })
 export class AppModule {}
