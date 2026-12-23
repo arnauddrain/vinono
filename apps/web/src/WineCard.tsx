@@ -5,11 +5,14 @@ import { drinkStatusColors, drinkStatusLabels, typeColor, wineLocation, wineTitl
 
 const currentYear = new Date().getFullYear();
 
-export function DrinkStatusBadge({ wine }: { wine: Wine }) {
+export function DrinkStatusBadge({ wine, compact = false }: { wine: Wine; compact?: boolean }) {
   const status = drinkStatus(wine, currentYear);
   if (!status || wine.bottlesRemaining === 0) return null;
+  const size = compact ? 'px-2.5 py-0.5 text-sm' : 'px-3 py-1 text-base';
   return (
-    <span className={`rounded-full px-3 py-1 text-base font-semibold ${drinkStatusColors[status]}`}>
+    <span
+      className={`rounded-full font-semibold whitespace-nowrap ${size} ${drinkStatusColors[status]}`}
+    >
       {drinkStatusLabels[status]}
     </span>
   );
@@ -30,26 +33,27 @@ export function WineCard({
   const content = (
     <>
       <span className={`w-2 shrink-0 self-stretch rounded-full ${typeColor(wine.type)}`} />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-xl font-semibold">{wineTitle(wine)}</span>
-        {details && <span className="text-base text-stone-700">{details}</span>}
-        {location && <span className="text-base text-stone-500">{location}</span>}
-        <span className="mt-1 flex flex-wrap gap-2">
-          <DrinkStatusBadge wine={wine} />
+      {/* Mobile: badge and count on a top row, text below at full width. Wider: right column. */}
+      <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:gap-4">
+        <span className="order-2 flex min-w-0 flex-1 flex-col gap-1 sm:order-1">
+          <span className="text-xl font-semibold">{wineTitle(wine)}</span>
+          {details && <span className="text-base text-stone-700">{details}</span>}
+          {location && <span className="text-base text-stone-500">{location}</span>}
         </span>
-      </span>
-      <span className="flex shrink-0 flex-col items-center gap-2">
-        <span className="flex flex-col items-center leading-tight">
+        <span className="order-1 flex shrink-0 items-center gap-3 sm:order-2 sm:flex-col sm:items-end sm:gap-2">
+          <DrinkStatusBadge wine={wine} compact />
           <span
-            className={`text-3xl font-bold ${wine.bottlesRemaining ? 'text-wine-800' : 'text-stone-400'}`}
+            className={`ml-auto text-base whitespace-nowrap sm:ml-0 ${wine.bottlesRemaining ? 'text-stone-700' : 'text-stone-400'}`}
           >
-            {wine.bottlesRemaining}
-          </span>
-          <span className="text-sm text-stone-600">
+            <span
+              className={`text-2xl font-bold ${wine.bottlesRemaining ? 'text-wine-800' : 'text-stone-400'}`}
+            >
+              {wine.bottlesRemaining}
+            </span>{' '}
             {wine.bottlesRemaining > 1 ? 'bouteilles' : 'bouteille'}
           </span>
+          {action}
         </span>
-        {action}
       </span>
     </>
   );

@@ -21,7 +21,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const linkClass = (href: string) =>
-    `rounded-xl px-4 py-3 text-lg font-semibold ${
+    `rounded-xl px-3 py-3 text-lg font-semibold whitespace-nowrap ${
       location === href ? 'bg-white/20 text-white' : 'text-white/90 hover:bg-white/10'
     }`;
 
@@ -33,7 +33,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <img src="/logo.svg" alt="" className="size-11" />
             <span className="text-2xl font-bold">Vinono</span>
           </Link>
-          <nav className="ml-auto hidden gap-1 md:flex" aria-label="Menu principal">
+          <nav className="ml-auto hidden gap-1 lg:flex" aria-label="Menu principal">
             {links.map((link) => (
               <Link key={link.href} href={link.href} className={linkClass(link.href)}>
                 {link.label}
@@ -41,7 +41,7 @@ export function Layout({ children }: { children: ReactNode }) {
             ))}
             <button
               type="button"
-              className="rounded-xl px-4 py-3 text-lg font-semibold text-white/70 hover:bg-white/10"
+              className="rounded-xl px-3 py-3 text-lg font-semibold whitespace-nowrap text-white/70 hover:bg-white/10"
               onClick={() => void logout()}
             >
               Se déconnecter
@@ -49,7 +49,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </nav>
           <button
             type="button"
-            className="ml-auto flex size-14 items-center justify-center rounded-xl hover:bg-white/10 md:hidden"
+            className="ml-auto flex size-14 items-center justify-center rounded-xl hover:bg-white/10 lg:hidden"
             aria-expanded={menuOpen}
             aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
             onClick={() => setMenuOpen(!menuOpen)}
@@ -68,7 +68,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
         {menuOpen && (
           <nav
-            className="flex flex-col gap-1 border-t border-white/20 px-4 py-3 md:hidden"
+            className="flex flex-col gap-1 border-t border-white/20 px-4 py-3 lg:hidden"
             aria-label="Menu principal"
           >
             {links.map((link) => (
