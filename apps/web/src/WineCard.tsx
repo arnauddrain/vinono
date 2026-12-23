@@ -52,8 +52,8 @@ export function WineCard({
             </span>{' '}
             {wine.bottlesRemaining > 1 ? 'bouteilles' : 'bouteille'}
           </span>
-          {action}
         </span>
+        {action && <span className="order-3 mt-2 shrink-0 self-start sm:mt-0">{action}</span>}
       </span>
     </>
   );
