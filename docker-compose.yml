@@ -8,8 +8,11 @@ services:
     # AUTH_USER and AUTH_PASSWORD (login credentials). Required: the app refuses
     # to start without them.
     env_file: .env
+    # The database (and later the label photos) lives in ./data, next to this file, so it
+    # can be copied and backed up as plain files. The folder must belong to uid 1000 (the
+    # image's `node` user).
     volumes:
-      - vinono-data:/data
+      - ./data:/data
     labels:
       - traefik.enable=true
       # HTTPS, with a Let's Encrypt certificate (resolver defined in traefik.toml)
@@ -21,6 +24,3 @@ services:
       - traefik.http.routers.vinono-http.entrypoints=web
       - traefik.http.routers.vinono-http.middlewares=redirect-to-https@docker
       - traefik.http.services.vinono.loadbalancer.server.port=3000
-
-volumes:
-  vinono-data:

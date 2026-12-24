@@ -45,8 +45,8 @@ Traefik routes the domain set in the server's `.env` (`VINONO_DOMAIN`) to the co
 
 - The app has a login screen; the session cookie (one year) is only safe over HTTPS, which
   Traefik provides. Changing the password logs every device out.
-- Data (SQLite database, later the label photos) lives in the `vinono-data` volume, mounted at
-  `/data`. Migrations are applied on startup.
+- Data (SQLite database, later the label photos) lives in `data/` next to
+  `docker-compose.yml` on the server, mounted at `/data`. Migrations are applied on startup.
 - The app refuses to start without the credentials.
 - `GET /api/health` is public and checks the database. The Docker healthcheck and the deploy
   job use it.
@@ -55,7 +55,9 @@ Traefik routes the domain set in the server's `.env` (`VINONO_DOMAIN`) to the co
 
 1. Create the deploy directory and a `.env` in it (copy `.env.example`, set the credentials
    and `VINONO_DOMAIN`).
-2. Authorize the deploy SSH public key for a user that can run `docker`.
+2. Create its `data/` folder, owned by the container's `node` user:
+   `mkdir data && sudo chown 1000:1000 data`.
+3. Authorize the deploy SSH public key for a user that can run `docker`.
 
 GitHub repository secrets used by the deploy job:
 

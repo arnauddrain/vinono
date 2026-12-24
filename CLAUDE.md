@@ -12,7 +12,8 @@ so the priority is **simple, reliable and deployed**, not feature-complete.
   - `packages/shared`: Zod schemas and types shared by the API and the web client
 - **Single Docker container**: NestJS serves both the API and the static React build
   (`ServeStaticModule`, excluding `/api`). One image, one port.
-- **Database: SQLite** on a Docker volume (`/data/vinono.db`).
+- **Database: SQLite** in `/data/vinono.db`, bind-mounted from `data/` next to
+  `docker-compose.yml` on the server (plain files, easy to copy and back up).
   ORM: Drizzle + better-sqlite3, versioned SQL migrations applied on startup.
   Label photos (later) also live in `/data`.
 - **Hosting**: self-hosted x86_64 server running Docker, exposed to the internet behind
@@ -142,7 +143,7 @@ The app is exposed to the internet. Every API route requires a **session cookie*
   wines' `bottles_drunk`, so linking them to a wine (from the tasting edit screen) or
   deleting them never changes the stock. Tastings created in Vinono have `affects_stock = true`.
 - The initial import is a one-shot: a `.db` file built locally (migrations applied, then filled
-  from the exports) and uploaded once to the production volume, before the user starts.
+  from the exports) and uploaded once to the production `data/` folder, before the user starts.
 - Main screen: the cellar list, with **take out a bottle** (records a tasting: date,
   guests, occasion, dishes, all optional) and **add bottles** as primary actions. The
   other screen used daily is the tastings journal.
