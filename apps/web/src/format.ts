@@ -3,6 +3,8 @@ import type { DrinkStatus, Wine } from '@vinono/shared';
 const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 const longDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 
+const dateTime = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+
 export function formatEuros(cents: number): string {
   return euros.format(cents / 100);
 }
@@ -23,6 +25,11 @@ export function centsToInput(cents: number | null): string {
 export function formatDate(iso: string): string {
   const [year, month, day] = iso.split('-').map(Number);
   return longDate.format(new Date(year ?? 0, (month ?? 1) - 1, day ?? 1));
+}
+
+/** ISO timestamp → "24 déc. 2026, 10:30". */
+export function formatDateTime(iso: string): string {
+  return dateTime.format(new Date(iso));
 }
 
 export function todayIso(): string {

@@ -5,30 +5,10 @@ import { TastingForm } from '../TastingForm';
 import { ErrorMessage, Loading, PageTitle } from '../ui';
 import { useData } from '../useData';
 import { WineCard } from '../WineCard';
-import { WinePicker } from '../WinePicker';
 
+/** Takes bottles out of the cellar and logs the tasting. */
 export function TakeOutPage() {
-  const params = useParams<{ id?: string }>();
-  return params.id ? <TakeOutForm id={Number(params.id)} /> : <PickWine />;
-}
-
-/** Step 1: choose the wine among those still in the cellar. */
-function PickWine() {
-  const [, navigate] = useLocation();
-  return (
-    <>
-      <PageTitle back="/">Sortir une bouteille</PageTitle>
-      <p className="text-lg">Quel vin ouvrez-vous ?</p>
-      <WinePicker
-        filter={(wine) => wine.bottlesRemaining > 0}
-        onPick={(wine) => navigate(`/vins/${wine.id}/sortir`)}
-      />
-    </>
-  );
-}
-
-/** Step 2: log the tasting. */
-function TakeOutForm({ id }: { id: number }) {
+  const id = Number(useParams<{ id: string }>().id);
   const [, navigate] = useLocation();
   const { data, error } = useData<WineDetail>(urls.wine(id));
 
@@ -38,7 +18,7 @@ function TakeOutForm({ id }: { id: number }) {
 
   return (
     <>
-      <PageTitle back="/sortir">Sortir une bouteille</PageTitle>
+      <PageTitle back={`/vins/${id}`}>Sortir une bouteille</PageTitle>
       <WineCard wine={wine} />
       {wine.bottlesRemaining === 0 ? (
         <ErrorMessage>Il ne reste plus de bouteille de ce vin.</ErrorMessage>

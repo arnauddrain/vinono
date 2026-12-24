@@ -1,6 +1,10 @@
 import type {
   AddBottlesInput,
+  Cellar,
+  CellarInput,
   LoginInput,
+  LogQuery,
+  Settings,
   Tasting,
   TastingInput,
   Wine,
@@ -56,6 +60,14 @@ export const urls = {
   wine: (id: number) => `/api/wines/${id}`,
   suggestions: '/api/wines/suggestions',
   tastings: '/api/tastings',
+  cellars: '/api/cellars',
+  settings: '/api/settings',
+  logs: ({ page, order, action, entityType }: LogQuery) => {
+    const params = new URLSearchParams({ page: String(page), order });
+    if (action) params.set('action', action);
+    if (entityType) params.set('entityType', entityType);
+    return `/api/logs?${params}`;
+  },
   login: '/api/auth/login',
   logout: '/api/auth/logout',
 };
@@ -63,6 +75,14 @@ export const urls = {
 export const api = {
   login: (input: LoginInput) => request<void>('POST', urls.login, input),
   logout: () => request<void>('POST', urls.logout),
+  getCellars: () => request<Cellar[]>('GET', urls.cellars),
+  createCellar: (input: CellarInput) => request<void>('POST', urls.cellars, input),
+  renameCellar: (id: number, input: CellarInput) =>
+    request<void>('PUT', `${urls.cellars}/${id}`, input),
+  deleteCellar: (id: number, moveTo?: number) =>
+    request<void>('DELETE', `${urls.cellars}/${id}${moveTo ? `?moveTo=${moveTo}` : ''}`),
+  getSettings: () => request<Settings>('GET', urls.settings),
+  updateSettings: (input: Settings) => request<Settings>('PUT', urls.settings, input),
   createWine: (input: WineInput) => request<Wine>('POST', urls.wines, input),
   updateWine: (id: number, input: WineInput) => request<Wine>('PUT', urls.wine(id), input),
   deleteWine: (id: number) => request<void>('DELETE', urls.wine(id)),

@@ -61,7 +61,9 @@ so the priority is **simple, reliable and deployed**, not feature-complete.
 - Drizzle migrations live in `apps/api/drizzle/` (generate with `npm run db:generate -w @vinono/api`).
   Never generate an empty custom migration: better-sqlite3 rejects an SQL file with no statement.
 - The `logs` table journals important user actions (create, update, delete), with a
-  timestamp. Write an entry there for every such action.
+  timestamp. Write an entry there for every such action. The user reads them in Réglages →
+  Historique (`GET /api/logs`, paginated by the server, 100 per page): a new entity type or
+  field needs its French label in `apps/web/src/logText.ts`.
 - Deployment: on each push to `main` that passes CI, GitHub Actions publishes the image to
   GHCR (public, `latest` + `sha-<commit>`) and deploys over SSH as the dedicated
   `vinono-deploy` user (`docker compose pull && up -d`). Server address, user, path and
@@ -127,14 +129,21 @@ The app is exposed to the internet. Every API route requires a **session cookie*
   vintage bought twice = two records. Quantities: bought, drunk, remaining (= bought − drunk).
 - Import **all** lines, including fully drunk wines (history). The list offers "En cave"
   (default) and "Toutes".
-- Location: cellar (`Cave Principale`, `Fort-Mahon`), rack (`Casier`) and shelf (`Etagère`)
-  as free text, kept as-is (odd values like `&` or `à part` included).
+- Location: rack (`Casier`) and shelf (`Etagère`) are free text, kept as-is (odd values like
+  `&` or `à part` included). The cellar (`Cave Principale`, `Fort-Mahon`) is picked from the
+  `cellars` table, managed in Réglages and referenced by `wines.cellar_id`. Deleting a cellar that holds
+  wines requires a target cellar for them. Logs keep the cellar name, not its id.
+- Never let drizzle-kit rebuild `wines` in a migration (`DROP TABLE`): foreign keys are on
+  inside migrations, so it would unlink every tasting. Prefer `ADD`/`DROP COLUMN`.
 - Drinking window from `Apogée` (min) and `Apogée Max`: "À garder" before min, "À boire"
   between min and max, "À boire vite" (past max).
 - Keep purchase price and current value (per bottle, euros) when present.
 - Dropped: tasting notes (Vue, Nez, Gout, Global, Note sur 20), Coup de coeur, A commander,
   franc columns, Rang, Elevage (all empty). Sparse fields (Température, Alcool, Flacon,
   Cépage) are appended to the remarks.
+- The **default cellar** is a setting (`settings` table, one row, shared by all devices): the list
+  opens on it and new wines are prefilled with it. Picking another cellar in the list lasts
+  for the browser session.
 - Producers: matched to wines by name, case-insensitive; create the missing ones.
 - `degustations.txt` is the **log of opened bottles** (date, guests, occasion, dishes,
   bottle count), filled each time a bottle is opened. The export has **no link to the
@@ -144,9 +153,9 @@ The app is exposed to the internet. Every API route requires a **session cookie*
   deleting them never changes the stock. Tastings created in Vinono have `affects_stock = true`.
 - The initial import is a one-shot: a `.db` file built locally (migrations applied, then filled
   from the exports) and uploaded once to the production `data/` folder, before the user starts.
-- Main screen: the cellar list, with **take out a bottle** (records a tasting: date,
-  guests, occasion, dishes, all optional) and **add bottles** as primary actions. The
-  other screen used daily is the tastings journal.
+- Main screen: the cellar list, to search for a wine and open it. The wine's page has the
+  primary actions: **take out a bottle** (records a tasting: date, guests, occasion, dishes,
+  all optional) and **add bottles**. The other screen used daily is the tastings journal.
 - Reference data shipped with Vin sur Vin (food pairings, grape varieties, vintage chart,
   glossary) is Innomatix's content: never commit it; not imported for Christmas.
 

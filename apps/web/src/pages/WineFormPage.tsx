@@ -1,4 +1,4 @@
-import type { WineInput, WineSuggestions } from '@vinono/shared';
+import type { Cellar, Settings, WineInput, WineSuggestions } from '@vinono/shared';
 import { useState, type FormEvent } from 'react';
 import { useLocation, useParams } from 'wouter';
 import { api, errorMessage, urls, type WineDetail } from '../api';
@@ -10,6 +10,7 @@ import {
   Loading,
   PageTitle,
   Section,
+  Select,
   TextArea,
   TextInput,
 } from '../ui';
@@ -23,7 +24,6 @@ const textFields = [
   'country',
   'producerName',
   'purchasePlace',
-  'cellar',
   'rack',
   'shelf',
   'remarks',
@@ -39,6 +39,7 @@ const numberFields = [
 type FormValues = Record<
   | (typeof textFields)[number]
   | (typeof numberFields)[number]
+  | 'cellarId'
   | 'purchaseDate'
   | 'purchasePrice'
   | 'value',
@@ -53,7 +54,7 @@ const emptyForm: FormValues = {
   country: 'France',
   producerName: '',
   purchasePlace: '',
-  cellar: '',
+  cellarId: '',
   rack: '',
   shelf: '',
   remarks: '',
@@ -71,6 +72,7 @@ function toForm(input: WineInput): FormValues {
   const form = { ...emptyForm };
   for (const key of textFields) form[key] = input[key] ?? '';
   for (const key of numberFields) form[key] = input[key] === null ? '' : String(input[key]);
+  form.cellarId = input.cellarId === null ? '' : String(input.cellarId);
   form.purchaseDate = input.purchaseDate ?? '';
   form.purchasePrice = centsToInput(input.purchasePriceCents);
   form.value = centsToInput(input.valueCents);
@@ -92,7 +94,7 @@ function toInput(form: FormValues): WineInput | string {
     country: form.country,
     producerName: form.producerName,
     purchasePlace: form.purchasePlace,
-    cellar: form.cellar,
+    cellarId: number(form.cellarId),
     rack: form.rack,
     shelf: form.shelf,
     remarks: form.remarks,
@@ -113,16 +115,28 @@ export function WineFormPage() {
   const existing = useData<WineDetail>(id ? urls.wine(id) : null);
   const { data: suggestions } = useData<WineSuggestions>(urls.suggestions);
 
+  const cellars = useData<Cellar[]>(urls.cellars);
+  // New wines go to the default cellar unless changed.
+  const settings = useData<Settings>(id ? null : urls.settings);
+
   if (id && !existing.data) {
     return existing.error ? <ErrorMessage>{existing.error}</ErrorMessage> : <Loading />;
   }
+  if (cellars.error) return <ErrorMessage>{cellars.error}</ErrorMessage>;
+  if (!cellars.data) return <Loading />;
+  if (!id && !settings.data && !settings.error) return <Loading />;
   const wine = id ? existing.data?.wine : undefined;
   return (
     <WineForm
       key={wine?.updatedAt ?? 'new'}
       id={id}
-      initial={wine ? toForm({ ...wine }) : emptyForm}
+      initial={
+        wine
+          ? toForm({ ...wine })
+          : { ...emptyForm, cellarId: String(settings.data?.defaultCellarId ?? '') }
+      }
       suggestions={suggestions}
+      cellars={cellars.data}
     />
   );
 }
@@ -131,10 +145,12 @@ function WineForm({
   id,
   initial,
   suggestions,
+  cellars,
 }: {
   id: number | null;
   initial: FormValues;
   suggestions?: WineSuggestions;
+  cellars: Cellar[];
 }) {
   const [, navigate] = useLocation();
   const [form, setForm] = useState(initial);
@@ -252,7 +268,14 @@ function WineForm({
 
       <Section title="Rangement">
         <Field label="Cave">
-          <TextInput suggestions={suggestions?.cellars} {...bind('cellar')} />
+          <Select {...bind('cellarId')}>
+            <option value="">Aucune</option>
+            {cellars.map((cellar) => (
+              <option key={cellar.id} value={cellar.id}>
+                {cellar.name}
+              </option>
+            ))}
+          </Select>
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Casier">

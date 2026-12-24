@@ -3,8 +3,14 @@ import { join, sep } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { AuthController } from './auth/auth.controller.js';
+import { CellarsController } from './cellars/cellars.controller.js';
+import { CellarsService } from './cellars/cellars.service.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
+import { LogsController } from './logs/logs.controller.js';
+import { LogsService } from './logs/logs.service.js';
+import { SettingsController } from './settings/settings.controller.js';
+import { SettingsService } from './settings/settings.service.js';
 import { TastingsController } from './tastings/tastings.controller.js';
 import { TastingsService } from './tastings/tastings.service.js';
 import { WinesController } from './wines/wines.controller.js';
@@ -32,7 +38,15 @@ const WEB_DIST = join(import.meta.dirname, '../../web/dist');
       },
     }),
   ],
-  controllers: [AuthController, HealthController, WinesController, TastingsController],
-  providers: [WinesService, TastingsService],
+  controllers: [
+    AuthController,
+    HealthController,
+    WinesController,
+    TastingsController,
+    CellarsController,
+    SettingsController,
+    LogsController,
+  ],
+  providers: [WinesService, TastingsService, CellarsService, SettingsService, LogsService],
 })
 export class AppModule {}

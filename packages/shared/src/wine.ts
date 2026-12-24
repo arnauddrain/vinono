@@ -20,7 +20,7 @@ export const wineInputSchema = z
     purchasePlace: optionalText,
     purchasePriceCents: optionalCents,
     valueCents: optionalCents,
-    cellar: optionalText,
+    cellarId: z.number().int().nullable(),
     rack: optionalText,
     shelf: optionalText,
     remarks: optionalText,
@@ -56,6 +56,8 @@ export const wineSchema = z.object({
   purchasePlace: z.string().nullable(),
   purchasePriceCents: z.number().int().nullable(),
   valueCents: z.number().int().nullable(),
+  cellarId: z.number().int().nullable(),
+  /** Name of the cellar. */
   cellar: z.string().nullable(),
   rack: z.string().nullable(),
   shelf: z.string().nullable(),
@@ -78,7 +80,6 @@ export interface WineSuggestions {
   regions: string[];
   countries: string[];
   producers: string[];
-  cellars: string[];
   purchasePlaces: string[];
 }
 

@@ -1,10 +1,13 @@
+import type { LogEntityType } from '@vinono/shared';
 import { logs } from './schema.js';
 import type { Db } from './types.js';
 
-type LogEntry = typeof logs.$inferInsert;
+type LogEntry = Omit<typeof logs.$inferInsert, 'id' | 'createdAt' | 'entityType'> & {
+  entityType: LogEntityType;
+};
 
 /** Records an important user action in the `logs` table. */
-export function writeLog(db: Db, entry: Omit<LogEntry, 'id' | 'createdAt'>): void {
+export function writeLog(db: Db, entry: LogEntry): void {
   db.insert(logs).values(entry).run();
 }
 

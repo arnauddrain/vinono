@@ -22,6 +22,27 @@
       "when": 1797985034527,
       "tag": "0002_tastings_affects_stock",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798127164127,
+      "tag": "0003_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798127395902,
+      "tag": "0004_cellars",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798127521578,
+      "tag": "0005_cellar_ids",
+      "breakpoints": true
     }
   ]
 }

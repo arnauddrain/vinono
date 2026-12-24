@@ -3,7 +3,9 @@ import { Route, Switch } from 'wouter';
 import { UNAUTHORIZED_EVENT } from './api';
 import { Layout } from './Layout';
 import { CellarPage } from './pages/CellarPage';
+import { LogsPage } from './pages/LogsPage';
 import { LoginPage } from './pages/LoginPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { TakeOutPage } from './pages/TakeOutPage';
 import { TastingEditPage } from './pages/TastingEditPage';
 import { TastingsPage } from './pages/TastingsPage';
@@ -30,9 +32,10 @@ export function App() {
         <Route path="/vins/:id/modifier" component={WineFormPage} />
         <Route path="/vins/:id/sortir" component={TakeOutPage} />
         <Route path="/vins/:id" component={WinePage} />
-        <Route path="/sortir" component={TakeOutPage} />
         <Route path="/degustations" component={TastingsPage} />
         <Route path="/degustations/:id/modifier" component={TastingEditPage} />
+        <Route path="/reglages" component={SettingsPage} />
+        <Route path="/reglages/historique" component={LogsPage} />
         <Route>
           <PageTitle back="/">Page introuvable</PageTitle>
         </Route>

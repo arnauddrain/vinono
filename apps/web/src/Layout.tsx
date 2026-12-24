@@ -1,20 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { api } from './api';
 import { UpdatePrompt } from './UpdatePrompt';
 
 const links = [
   { href: '/', label: 'Ma cave' },
-  { href: '/sortir', label: 'Sortir une bouteille' },
   { href: '/vins/nouveau', label: 'Ajouter un vin' },
   { href: '/degustations', label: 'Dégustations' },
+  { href: '/reglages', label: 'Réglages' },
 ];
-
-async function logout() {
-  if (!confirm('Se déconnecter de Vinono sur cet appareil ?')) return;
-  await api.logout().catch(() => undefined);
-  window.location.assign('/');
-}
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -39,13 +32,6 @@ export function Layout({ children }: { children: ReactNode }) {
                 {link.label}
               </Link>
             ))}
-            <button
-              type="button"
-              className="rounded-xl px-3 py-3 text-lg font-semibold whitespace-nowrap text-white/70 hover:bg-white/10"
-              onClick={() => void logout()}
-            >
-              Se déconnecter
-            </button>
           </nav>
           <button
             type="button"
@@ -81,13 +67,6 @@ export function Layout({ children }: { children: ReactNode }) {
                 {link.label}
               </Link>
             ))}
-            <button
-              type="button"
-              className="rounded-xl px-4 py-3 text-left text-lg font-semibold text-white/70 hover:bg-white/10"
-              onClick={() => void logout()}
-            >
-              Se déconnecter
-            </button>
           </nav>
         )}
       </header>

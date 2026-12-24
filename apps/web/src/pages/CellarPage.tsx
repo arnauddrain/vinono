@@ -1,11 +1,11 @@
-import { drinkStatus, type Wine } from '@vinono/shared';
+import { drinkStatus, type Cellar, type Settings, type Wine } from '@vinono/shared';
 import { useMemo } from 'react';
 import { urls } from '../api';
 import { formatEuros, normalize, plural } from '../format';
-import { ButtonLink, ErrorMessage, Loading, Select, TextInput } from '../ui';
-import { useData, useSessionState } from '../useData';
+import { ButtonLink, ErrorMessage, Field, Loading, Select, TextInput } from '../ui';
+import { CELLAR_CHOICE_KEY, useData, useSessionState } from '../useData';
 import { WineCard } from '../WineCard';
-import { GlassIcon, PlusIcon } from '../icons';
+import { PlusIcon } from '../icons';
 
 type Tab = 'in-stock' | 'drink' | 'keep' | 'all';
 
@@ -78,24 +78,38 @@ function searchText(wine: Wine): string {
   );
 }
 
-function distinct(wines: Wine[], key: 'type' | 'region' | 'cellar'): string[] {
+function distinct(wines: Wine[], key: 'type' | 'region'): string[] {
   const values = new Set(wines.map((wine) => wine[key]).filter((v): v is string => !!v));
   return [...values].sort((a, b) => a.localeCompare(b, 'fr'));
 }
 
 export function CellarPage() {
   const { data: wines, error } = useData<Wine[]>(urls.wines);
+  const settings = useData<Settings>(urls.settings);
+  const cellarList = useData<Cellar[]>(urls.cellars);
   const [tab, setTab] = useSessionState<Tab>('cellar.tab', 'in-stock');
   const [query, setQuery] = useSessionState('cellar.query', '');
   const [type, setType] = useSessionState('cellar.type', '');
   const [region, setRegion] = useSessionState('cellar.region', '');
-  const [cellar, setCellar] = useSessionState('cellar.cellar', '');
+  // Null until another cellar is picked: the list then follows the default one.
+  const [cellarChoice, setCellarChoice] = useSessionState<number | 'all' | null>(
+    CELLAR_CHOICE_KEY,
+    null,
+  );
   const [sort, setSort] = useSessionState<Sort>('cellar.sort', 'drink');
 
   const indexed = useMemo(
     () => (wines ?? []).map((wine) => ({ wine, text: searchText(wine) })),
     [wines],
   );
+
+  const all = wines ?? [];
+  const cellars = cellarList.data ?? [];
+  const wanted = cellarChoice ?? settings.data?.defaultCellarId;
+  // Show everything if this cellar has been deleted meanwhile.
+  const cellarId = cellars.find(({ id }) => id === wanted)?.id;
+  // Wait for the cellars and the default one, so that the list does not change right after it appears.
+  const ready = wines && (settings.data ?? settings.error) && (cellarList.data ?? cellarList.error);
 
   const words = normalize(query).split(/\s+/).filter(Boolean);
   const visible = indexed
@@ -104,7 +118,7 @@ export function CellarPage() {
         matchesTab(wine, tab) &&
         (!type || wine.type === type) &&
         (!region || wine.region === region) &&
-        (!cellar || wine.cellar === cellar) &&
+        (cellarId === undefined || wine.cellarId === cellarId) &&
         words.every((word) => text.includes(word)),
     )
     .map(({ wine }) => wine)
@@ -119,21 +133,14 @@ export function CellarPage() {
     (sum, wine) => sum + wine.bottlesRemaining * (wine.valueCents ?? wine.purchasePriceCents ?? 0),
     0,
   );
-  const filtersActive = !!(type || region || cellar);
-  const all = wines ?? [];
+  const filtersActive = !!(type || region);
 
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <ButtonLink href="/sortir">
-          <GlassIcon />
-          Sortir une bouteille
-        </ButtonLink>
-        <ButtonLink href="/vins/nouveau" variant="secondary">
-          <PlusIcon />
-          Ajouter un vin
-        </ButtonLink>
-      </div>
+      <ButtonLink href="/vins/nouveau">
+        <PlusIcon />
+        Ajouter un vin
+      </ButtonLink>
 
       <TextInput
         type="search"
@@ -165,7 +172,7 @@ export function CellarPage() {
         <summary className="cursor-pointer text-lg font-semibold text-wine-800">
           Filtres{filtersActive ? ' (actifs)' : ''}
         </summary>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <Select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)}>
             <option value="">Tous les types</option>
             {distinct(all, 'type').map((value) => (
@@ -178,12 +185,6 @@ export function CellarPage() {
               <option key={value}>{value}</option>
             ))}
           </Select>
-          <Select aria-label="Cave" value={cellar} onChange={(e) => setCellar(e.target.value)}>
-            <option value="">Toutes les caves</option>
-            {distinct(all, 'cellar').map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </Select>
         </div>
         {filtersActive && (
           <button
@@ -192,7 +193,6 @@ export function CellarPage() {
             onClick={() => {
               setType('');
               setRegion('');
-              setCellar('');
             }}
           >
             Effacer les filtres
@@ -201,24 +201,36 @@ export function CellarPage() {
       </details>
 
       {error && <ErrorMessage>{error}</ErrorMessage>}
-      {!wines && !error && <Loading />}
+      {!ready && !error && <Loading />}
 
-      {wines && (
+      {ready && (
         <>
-          <label className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-            <span className="text-lg font-medium">Trier par</span>
-            <Select
-              className="sm:w-80"
-              value={sort}
-              onChange={(e) => setSort(e.target.value as Sort)}
-            >
-              {sorts.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </Select>
-          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {cellars.length > 1 && (
+              <Field label="Cave">
+                <Select
+                  value={cellarId ?? ''}
+                  onChange={(e) => setCellarChoice(e.target.value ? Number(e.target.value) : 'all')}
+                >
+                  <option value="">Toutes les caves</option>
+                  {cellars.map(({ id, name }) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
+            <Field label="Trier par">
+              <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+                {sorts.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
           <p className="text-lg text-stone-700">
             {plural(visible.length, 'vin')} · {plural(bottles, 'bouteille')}
             {purchaseValue > 0 && <> · achat {formatEuros(purchaseValue)}</>}

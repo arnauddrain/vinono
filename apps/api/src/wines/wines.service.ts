@@ -9,14 +9,18 @@ import type {
 import { asc, desc, eq, getTableColumns, isNotNull, sql } from 'drizzle-orm';
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core';
 import type { z } from 'zod';
+import { findCellar } from '../cellars/cellars.service.js';
 import { DatabaseService } from '../database/database.service.js';
 import { changedFields, writeLog } from '../database/log.js';
-import { producers, tastings, wines } from '../database/schema.js';
+import { cellars, producers, tastings, wines } from '../database/schema.js';
 import type { Db } from '../database/types.js';
 import { toTasting } from '../tastings/tastings.service.js';
 
 type WineData = z.output<typeof wineInputSchema>;
-type WineRow = typeof wines.$inferSelect & { producerName: string | null };
+type WineRow = typeof wines.$inferSelect & {
+  producerName: string | null;
+  cellar: string | null;
+};
 
 export function toWine(row: WineRow): Wine {
   return {
@@ -29,9 +33,10 @@ export function toWine(row: WineRow): Wine {
 
 function selectWines(db: Db) {
   return db
-    .select({ ...getTableColumns(wines), producerName: producers.name })
+    .select({ ...getTableColumns(wines), producerName: producers.name, cellar: cellars.name })
     .from(wines)
-    .leftJoin(producers, eq(wines.producerId, producers.id));
+    .leftJoin(producers, eq(wines.producerId, producers.id))
+    .leftJoin(cellars, eq(wines.cellarId, cellars.id));
 }
 
 /** Finds a producer by name (case-insensitive), creating it if needed. */
@@ -55,6 +60,7 @@ function producerIdFor(db: Db, name: string | null): number | null {
 }
 
 function toColumns(db: Db, data: WineData) {
+  if (data.cellarId !== null) findCellar(db, data.cellarId);
   const { producerName, ...columns } = data;
   return { ...columns, producerId: producerIdFor(db, producerName) };
 }
@@ -93,16 +99,17 @@ export class WinesService {
 
   update(id: number, data: WineData): Wine {
     return this.database.db.transaction((tx) => {
-      const before = this.findRow(tx, id);
-      const columns = toColumns(tx, data);
-      tx.update(wines).set(columns).where(eq(wines.id, id)).run();
+      const before = this.find(tx, id);
+      tx.update(wines).set(toColumns(tx, data)).where(eq(wines.id, id)).run();
+      const after = this.find(tx, id);
+      // Also log the cellar's name: it stays readable once the cellar is deleted.
       writeLog(tx, {
         action: 'update',
         entityType: 'wine',
         entityId: id,
-        details: changedFields(before, columns),
+        details: changedFields(before, { ...data, cellar: after.cellar }),
       });
-      return this.find(tx, id);
+      return after;
     });
   }
 
@@ -152,7 +159,6 @@ export class WinesService {
       regions: distinct(wines.region),
       countries: distinct(wines.country),
       producers: distinct(producers.name),
-      cellars: distinct(wines.cellar),
       purchasePlaces: distinct(wines.purchasePlace),
     };
   }

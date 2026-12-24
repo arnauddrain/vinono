@@ -29,6 +29,13 @@ export const producers = sqliteTable(
   (table) => [uniqueIndex('producers_name_unique').on(sql`lower(${table.name})`)],
 );
 
+/** Cellars the user can store wines in. */
+export const cellars = sqliteTable('cellars', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull().unique(),
+  ...timestamps,
+});
+
 /** One wine = one purchase line (same wine and vintage bought twice = two wines). */
 export const wines = sqliteTable(
   'wines',
@@ -52,7 +59,7 @@ export const wines = sqliteTable(
     purchasePriceCents: integer('purchase_price_cents'),
     /** Current value per bottle, in euro cents. */
     valueCents: integer('value_cents'),
-    cellar: text('cellar'),
+    cellarId: integer('cellar_id').references(() => cellars.id),
     rack: text('rack'),
     shelf: text('shelf'),
     remarks: text('remarks'),
@@ -61,6 +68,7 @@ export const wines = sqliteTable(
   (table) => [
     check('wines_bottles_check', sql`${table.bottlesDrunk} between 0 and ${table.bottlesBought}`),
     index('wines_producer_idx').on(table.producerId),
+    index('wines_cellar_idx').on(table.cellarId),
   ],
 );
 
@@ -90,6 +98,12 @@ export const tastings = sqliteTable(
     index('tastings_wine_idx').on(table.wineId),
   ],
 );
+
+/** User preferences: a single row (id 1), created on the first change. */
+export const settings = sqliteTable('settings', {
+  id: integer('id').primaryKey(),
+  defaultCellarId: integer('default_cellar_id').references(() => cellars.id),
+});
 
 /** Journal of important user actions (creation, edition, deletion…). */
 export const logs = sqliteTable(
