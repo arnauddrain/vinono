@@ -87,7 +87,11 @@ export function WinePage() {
       <PageTitle back="/">{wineTitle(wine)}</PageTitle>
 
       <div className="flex flex-wrap items-center gap-4">
-        <span className={`h-10 w-2 rounded-full ${typeColor(wine.type)}`} />
+        {/* The invisible ::before widens the hover area of the tooltip. */}
+        <span
+          title={wine.type ?? undefined}
+          className={`relative h-10 w-2 rounded-full before:absolute before:-inset-x-3 before:inset-y-0 ${typeColor(wine.type)}`}
+        />
         <span className="text-2xl font-semibold text-wine-800">
           {wine.bottlesRemaining
             ? `${plural(wine.bottlesRemaining, 'bouteille')} en cave`

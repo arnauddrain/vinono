@@ -32,7 +32,11 @@ export function WineCard({
   const location = wineLocation(wine);
   const content = (
     <>
-      <span className={`w-2 shrink-0 self-stretch rounded-full ${typeColor(wine.type)}`} />
+      {/* The invisible ::before widens the hover area of the tooltip. */}
+      <span
+        title={wine.type ?? undefined}
+        className={`relative w-2 shrink-0 self-stretch rounded-full before:absolute before:-inset-x-3 before:inset-y-0 ${typeColor(wine.type)}`}
+      />
       {/* Mobile: badge and count on a top row, text below at full width. Wider: right column. */}
       <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:gap-4">
         <span className="order-2 flex min-w-0 flex-1 flex-col gap-1 sm:order-1">
