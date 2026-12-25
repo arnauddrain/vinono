@@ -12,6 +12,8 @@
 html {
   /* Larger base size: the main user reads on a phone or tablet in the cellar. */
   font-size: 112.5%;
+  /* Always keep the scrollbar, so the page does not shift sideways while a list loads. */
+  overflow-y: scroll;
 }
 
 body {
