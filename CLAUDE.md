@@ -142,8 +142,8 @@ The app is exposed to the internet. Every API route requires a **session cookie*
   franc columns, Rang, Elevage (all empty). Sparse fields (Température, Alcool, Flacon,
   Cépage) are appended to the remarks.
 - The **default cellar** is a setting (`settings` table, one row, shared by all devices): the list
-  opens on it and new wines are prefilled with it. Picking another cellar in the list lasts
-  for the browser session.
+  opens on it and new wines are prefilled with it. The cellar, search, filters
+  and sort of the list are plain React state: they reset when leaving the page, on purpose.
 - Producers: matched to wines by name, case-insensitive; create the missing ones.
 - `degustations.txt` is the **log of opened bottles** (date, guests, occasion, dishes,
   bottle count), filled each time a bottle is opened. The export has **no link to the

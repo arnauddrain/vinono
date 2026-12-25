@@ -4,13 +4,13 @@ import { urls } from '../api';
 import { normalize, plural } from '../format';
 import { TastingCard } from '../TastingCard';
 import { Button, ErrorMessage, Loading, PageTitle, TextInput } from '../ui';
-import { useData, useSessionState } from '../useData';
+import { useData } from '../useData';
 
 const PAGE_SIZE = 50;
 
 export function TastingsPage() {
   const { data: tastings, error } = useData<Tasting[]>(urls.tastings);
-  const [query, setQuery] = useSessionState('tastings.query', '');
+  const [query, setQuery] = useState('');
   const [shown, setShown] = useState(PAGE_SIZE);
 
   const indexed = useMemo(

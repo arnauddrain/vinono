@@ -1,8 +1,9 @@
 import type { Wine } from '@vinono/shared';
+import { useState } from 'react';
 import { urls } from './api';
 import { normalize } from './format';
 import { Button, ErrorMessage, Loading, TextInput } from './ui';
-import { useData, useSessionState } from './useData';
+import { useData } from './useData';
 import { WineCard } from './WineCard';
 
 /** Searchable list of wines, each with a "Choisir" button. */
@@ -14,7 +15,7 @@ export function WinePicker({
   onPick: (wine: Wine) => void;
 }) {
   const { data: wines, error } = useData<Wine[]>(urls.wines);
-  const [query, setQuery] = useSessionState('picker.query', '');
+  const [query, setQuery] = useState('');
 
   const words = normalize(query).split(/\s+/).filter(Boolean);
   const visible = (wines ?? []).filter((wine) => {

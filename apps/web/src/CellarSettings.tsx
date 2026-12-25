@@ -3,7 +3,6 @@ import { useState, type FormEvent } from 'react';
 import { api, errorMessage } from './api';
 import { plural } from './format';
 import { Button, ErrorMessage, Field, Section, Select, TextInput } from './ui';
-import { CELLAR_CHOICE_KEY } from './useData';
 
 type Editing = { type: 'add' } | { type: 'rename' | 'delete'; id: number };
 
@@ -35,8 +34,6 @@ export function CellarSettings({
     setError(undefined);
     try {
       await change();
-      // The list goes back to the default cellar.
-      sessionStorage.removeItem(CELLAR_CHOICE_KEY);
       setEditing(null);
       const [nextCellars, settings] = await Promise.all([api.getCellars(), api.getSettings()]);
       setCellars(nextCellars);

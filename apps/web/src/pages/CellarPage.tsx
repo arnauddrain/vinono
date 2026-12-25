@@ -1,9 +1,9 @@
 import { drinkStatus, type Cellar, type Settings, type Wine } from '@vinono/shared';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { urls } from '../api';
 import { formatEuros, normalize, plural } from '../format';
 import { ButtonLink, ErrorMessage, Field, Loading, Select, TextInput } from '../ui';
-import { CELLAR_CHOICE_KEY, useData, useSessionState } from '../useData';
+import { useData } from '../useData';
 import { WineCard } from '../WineCard';
 import { PlusIcon } from '../icons';
 
@@ -87,16 +87,13 @@ export function CellarPage() {
   const { data: wines, error } = useData<Wine[]>(urls.wines);
   const settings = useData<Settings>(urls.settings);
   const cellarList = useData<Cellar[]>(urls.cellars);
-  const [tab, setTab] = useSessionState<Tab>('cellar.tab', 'in-stock');
-  const [query, setQuery] = useSessionState('cellar.query', '');
-  const [type, setType] = useSessionState('cellar.type', '');
-  const [region, setRegion] = useSessionState('cellar.region', '');
+  const [tab, setTab] = useState<Tab>('in-stock');
+  const [query, setQuery] = useState('');
+  const [type, setType] = useState('');
+  const [region, setRegion] = useState('');
   // Null until another cellar is picked: the list then follows the default one.
-  const [cellarChoice, setCellarChoice] = useSessionState<number | 'all' | null>(
-    CELLAR_CHOICE_KEY,
-    null,
-  );
-  const [sort, setSort] = useSessionState<Sort>('cellar.sort', 'drink');
+  const [cellarChoice, setCellarChoice] = useState<number | 'all' | null>(null);
+  const [sort, setSort] = useState<Sort>('drink');
 
   const indexed = useMemo(
     () => (wines ?? []).map((wine) => ({ wine, text: searchText(wine) })),
