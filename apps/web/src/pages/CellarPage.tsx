@@ -137,7 +137,6 @@ export function CellarPage() {
     (sum, wine) => sum + wine.bottlesRemaining * (wine.valueCents ?? wine.purchasePriceCents ?? 0),
     0,
   );
-  const filtersActive = !!(type || region);
 
   return (
     <>
@@ -172,37 +171,24 @@ export function CellarPage() {
         ))}
       </div>
 
-      <details className="rounded-2xl bg-white p-4 shadow-sm" open={filtersActive}>
-        <summary className="cursor-pointer text-lg font-semibold text-wine-800">
-          Filtres{filtersActive ? ' (actifs)' : ''}
-        </summary>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <Select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)}>
-            <option value="">Tous les types</option>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Type">
+          <Select value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="">Tous</option>
             {distinct(all, 'type').map((value) => (
               <option key={value}>{value}</option>
             ))}
           </Select>
-          <Select aria-label="Région" value={region} onChange={(e) => setRegion(e.target.value)}>
-            <option value="">Toutes les régions</option>
+        </Field>
+        <Field label="Région">
+          <Select value={region} onChange={(e) => setRegion(e.target.value)}>
+            <option value="">Toutes</option>
             {distinct(all, 'region').map((value) => (
               <option key={value}>{value}</option>
             ))}
           </Select>
-        </div>
-        {filtersActive && (
-          <button
-            type="button"
-            className="mt-3 text-lg text-wine-800 underline"
-            onClick={() => {
-              setType('');
-              setRegion('');
-            }}
-          >
-            Effacer les filtres
-          </button>
-        )}
-      </details>
+        </Field>
+      </div>
 
       {error && <ErrorMessage>{error}</ErrorMessage>}
       {!ready && !error && <Loading />}
