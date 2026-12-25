@@ -2,7 +2,7 @@ import type { Cellar, Settings, WineInput, WineSuggestions } from '@vinono/share
 import { useState, type FormEvent } from 'react';
 import { useLocation, useParams } from 'wouter';
 import { api, errorMessage, urls, type WineDetail } from '../api';
-import { centsToInput, parseEuros } from '../format';
+import { centsToInput, parseEuros, todayIso } from '../format';
 import {
   Button,
   ErrorMessage,
@@ -133,7 +133,11 @@ export function WineFormPage() {
       initial={
         wine
           ? toForm({ ...wine })
-          : { ...emptyForm, cellarId: String(settings.data?.defaultCellarId ?? '') }
+          : {
+              ...emptyForm,
+              cellarId: String(settings.data?.defaultCellarId ?? ''),
+              purchaseDate: todayIso(),
+            }
       }
       suggestions={suggestions}
       cellars={cellars.data}
