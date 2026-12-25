@@ -18,12 +18,15 @@ const tabs: { value: Tab; label: string }[] = [
 
 const currentYear = new Date().getFullYear();
 
-type Sort = 'drink' | 'purchase' | 'stock';
+type Sort = 'drink' | 'vintage-asc' | 'vintage-desc' | 'purchase' | 'stock-desc' | 'stock-asc';
 
 const sorts: { value: Sort; label: string }[] = [
   { value: 'drink', label: 'À boire en premier' },
+  { value: 'vintage-asc', label: 'Millésime (ancien d’abord)' },
+  { value: 'vintage-desc', label: 'Millésime (récent d’abord)' },
   { value: 'purchase', label: 'Date d’achat (récent d’abord)' },
-  { value: 'stock', label: 'Nombre de bouteilles' },
+  { value: 'stock-desc', label: 'Nombre de bouteilles (plus grand d’abord)' },
+  { value: 'stock-asc', label: 'Nombre de bouteilles (plus petit d’abord)' },
 ];
 
 /** Most urgent first: "à boire vite", then "à boire", then "à garder", then unknown. */
@@ -48,8 +51,12 @@ const comparators: Record<Sort, (a: Wine, b: Wine) => number> = {
     // Within a group: the window that closes first, or for "à garder" the one ready first.
     urgencyYear(a) - urgencyYear(b) ||
     byName(a, b),
+  // Wines without a vintage go last in both directions.
+  'vintage-asc': (a, b) => (a.vintage ?? 9999) - (b.vintage ?? 9999) || byName(a, b),
+  'vintage-desc': (a, b) => (b.vintage ?? 0) - (a.vintage ?? 0) || byName(a, b),
   purchase: (a, b) => (b.purchaseDate ?? '').localeCompare(a.purchaseDate ?? '') || byName(a, b),
-  stock: (a, b) => b.bottlesRemaining - a.bottlesRemaining || byName(a, b),
+  'stock-desc': (a, b) => b.bottlesRemaining - a.bottlesRemaining || byName(a, b),
+  'stock-asc': (a, b) => a.bottlesRemaining - b.bottlesRemaining || byName(a, b),
 };
 
 function matchesTab(wine: Wine, tab: Tab): boolean {
