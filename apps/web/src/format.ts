@@ -73,7 +73,7 @@ export function typeColor(type: string | null): string {
     case 'rouge':
       return 'bg-wine-800';
     case 'rosé':
-      return 'bg-pink-300';
+      return 'bg-pink-400';
     case 'blanc':
     case 'gris':
       return 'bg-amber-200';
